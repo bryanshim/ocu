@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>견적 계산기</title>
+<style>
+body{font-family:'Malgun Gothic',sans-serif;max-width:720px;margin:30px auto;padding:0 16px;color:#222}
+table{width:100%;border-collapse:collapse} th,td{padding:10px;border-bottom:1px solid #ddd;text-align:right}
+th:first-child,td:first-child{text-align:left} input{width:80px;padding:6px;text-align:right;font-size:16px}
+#total{font-size:26px;font-weight:bold;text-align:right;margin:18px 0} button{padding:10px 18px;font-size:16px}
+</style></head><body>
+<h1>샘플상사 견적 계산기</h1>
+<table><thead><tr><th>제품</th><th>단가</th><th>수량</th><th>금액</th></tr></thead><tbody id="rows"></tbody></table>
+<div id="total"></div><button onclick="print()">견적서 인쇄</button>
+<script>
+const PRICE = {"A4용지": 21000, "토너": 80000, "네임펜": 9000};   // 우리 회사 단가로 바꾸는 곳
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+document.getElementById("rows").innerHTML = Object.entries(PRICE).map(([name, p]) =>
+  `<tr><td>${name}</td><td>${won(p)}</td><td><input type="number" min="0" value="0" data-p="${p}"></td><td></td></tr>`).join("");
+function calc() {
+  let sum = 0;
+  document.querySelectorAll("#rows input").forEach(i => {
+    const n = Math.max(0, Math.floor(Number(i.value) || 0));            // 음수와 빈칸은 0으로
+    i.closest("tr").lastElementChild.textContent = won(n * i.dataset.p);
+    sum += n * i.dataset.p;
+  });
+  const vat = sum * 0.1;                                                // 부가세 10%
+  document.getElementById("total").textContent =
+    `공급가 ${won(sum)} + 부가세 ${won(vat)} = 합계 ${won(sum + vat)}`;
+}
+document.addEventListener("input", calc); calc();
+</script></body></html>

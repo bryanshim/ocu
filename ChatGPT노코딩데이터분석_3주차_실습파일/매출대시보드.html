@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매출 대시보드</title>
+<style>
+body{font-family:"맑은 고딕",sans-serif;margin:0;background:#f3f5f9;color:#1f2937}
+main{max-width:980px;margin:auto;padding:24px}
+h1{font-size:26px;margin:0 0 12px}
+.bar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:16px}
+select,button{font-size:16px;padding:6px 10px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.card,section{background:#fff;border:1px solid #d9dee8;border-radius:8px;padding:16px}
+.card b{display:block;font-size:26px;margin-top:4px;color:#1d4ea2}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+h2{font-size:18px;margin:0 0 10px}
+.row{display:grid;grid-template-columns:130px 1fr 110px;gap:8px;align-items:center;margin:7px 0;font-size:15px}
+.row i{display:block;height:18px;background:#5b87cc;border-radius:3px}
+.row span:last-child{text-align:right}
+@media(max-width:700px){.cards,.two{grid-template-columns:1fr}}
+@media print{.bar{display:none}}
+</style>
+</head>
+<body>
+<main>
+<h1>매출 대시보드</h1>
+<div class="bar">
+  <input type="file" id="file" accept=".csv">
+  <select id="month"><option value="">전체 월</option></select>
+  <button id="print">인쇄 / PDF 저장</button>
+</div>
+<p id="msg">매출_정리본.csv 파일을 선택하세요. 파일은 이 컴퓨터 안에서만 읽습니다.</p>
+<div class="cards">
+  <div class="card">총매출<b id="total">-</b></div>
+  <div class="card">거래 건수<b id="count">-</b></div>
+  <div class="card">건당 평균<b id="avg">-</b></div>
+</div>
+<div class="two">
+  <section><h2>지점별 매출</h2><div id="branch"></div></section>
+  <section><h2>제품별 매출</h2><div id="item"></div></section>
+</div>
+</main>
+<script>
+let rows = [];
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+
+$("file").onchange = async e => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const buf = await file.arrayBuffer();
+  let text;
+  try { text = new TextDecoder("utf-8", { fatal: true }).decode(buf); }
+  catch { text = new TextDecoder("euc-kr").decode(buf); }   // 엑셀 기본 CSV(한글)도 읽기
+  const lines = text.replace(/^\uFEFF/, "").trim().split(/\r?\n/);
+  const head = cells(lines[0]);
+  const need = ["날짜", "지점", "제품", "매출액"];
+  const lost = need.filter(n => !head.includes(n));
+  if (lost.length) { $("msg").textContent = "열 이름이 없습니다: " + lost.join(", "); return; }
+  rows = lines.slice(1).map(l => {
+    const c = cells(l), o = {};
+    head.forEach((h, i) => o[h] = c[i]);
+    o.매출액 = Number((o.매출액 || "없음").replace(/[,\s원]/g, ""));
+    return o;
+  });
+  const bad = rows.filter(r => !Number.isFinite(r.매출액)).length;
+  rows = rows.filter(r => Number.isFinite(r.매출액));
+  const months = [...new Set(rows.map(r => r.날짜.slice(0, 7)))].sort();
+  $("month").replaceChildren(new Option("전체 월", ""), ...months.map(m => new Option(m, m)));
+  $("msg").textContent = file.name + " · " + rows.length + "줄 읽음" + (bad ? " · 금액 오류 " + bad + "줄 제외" : "");
+  draw();
+};
+// "1,290,000"처럼 따옴표 안에 쉼표가 있어도 한 칸으로 읽기
+function cells(line) {
+  return (line.match(/("([^"]|"")*"|[^,]*)(,|$)/g) || [])
+    .map(s => s.replace(/,$/, "").replace(/^"|"$/g, "").replace(/""/g, '"').trim());
+}
+$("month").onchange = draw;
+$("print").onclick = () => window.print();
+
+function draw() {
+  const data = rows.filter(r => r.날짜.startsWith($("month").value));
+  const sum = data.reduce((a, r) => a + r.매출액, 0);
+  $("total").textContent = won(sum);
+  $("count").textContent = data.length + "건";
+  $("avg").textContent = data.length ? won(sum / data.length) : "-";
+  bars("branch", data, "지점");
+  bars("item", data, "제품");
+}
+function bars(id, data, key) {
+  const g = {};
+  data.forEach(r => g[r[key]] = (g[r[key]] || 0) + r.매출액);
+  const list = Object.entries(g).sort((a, b) => b[1] - a[1]);
+  const max = list.length ? list[0][1] : 1;
+  $(id).replaceChildren(...list.map(([name, v]) => {
+    const row = document.createElement("div"); row.className = "row";
+    const a = document.createElement("span"); a.textContent = name;
+    const w = document.createElement("span"), i = document.createElement("i");
+    i.style.width = (v / max * 100) + "%"; w.append(i);
+    const n = document.createElement("span"); n.textContent = won(v);
+    row.append(a, w, n); return row;
+  }));
+}
+</script>
+</body>
+</html>
