@@ -21,7 +21,7 @@ maintenance_앞700줄.csv 응용 ⑦의 설비 1 셀이 429 오류로 멈출 때
 
 [코랩]
 3주차_실습.ipynb        [노트 업로드]로 연다. 드라이브 연결 셀을 먼저 실행하고 필요한 응용을 고른다.
-3주차_프롬프트.txt      슬라이드의 프롬프트를 복사하기 좋게 모은 파일
+3주차_프롬프트.txt      슬라이드의 프롬프트를 복사하기 좋게 모은 파일. 슬라이드 번호는 PPT v0.5 기준
 
 [홈페이지와 문의 접수]
 index.html              홈페이지 화면. Apps Script에서 HTML 파일 index로 붙여넣기 (응용 ②)
@@ -40,3 +40,5 @@ Daily.gs                매일 아침 미처리 문의 메일. setTrigger를 한
       Kaggle Industrial Maintenance Synthetic Dataset (Apache 2.0, 가상 데이터)
       https://www.kaggle.com/datasets/jvachier/industrial-maintenance-synthetic-dataset
       openFDA https://open.fda.gov/apis/food/enforcement
+
+실습 파일 받는 곳: https://github.com/bryanshim/ocu
