@@ -4,8 +4,10 @@
 
 ## ChatGPT엑셀데이터분석
 
-- 한 번에 받기: [ChatGPT엑셀데이터분석_03주_실습파일_v0.4.zip](ChatGPT엑셀데이터분석_03주_실습파일_v0.4.zip)을 누른 뒤 내려받기 버튼을 누릅니다.
-- 하나씩 보기: [ChatGPT엑셀데이터분석_03주_실습파일_v0.4 폴더](ChatGPT엑셀데이터분석_03주_실습파일_v0.4/)
+- 한 번에 받기: [ChatGPT엑셀데이터분석_03주_실습파일_v0.5.zip](ChatGPT엑셀데이터분석_03주_실습파일_v0.5.zip)을 누른 뒤 내려받기 버튼을 누릅니다.
+- 하나씩 보기: [ChatGPT엑셀데이터분석_03주_실습파일_v0.5 폴더](ChatGPT엑셀데이터분석_03주_실습파일_v0.5/)
+- 실습 순서: [README_실습순서.txt](ChatGPT엑셀데이터분석_03주_실습파일_v0.5/README_실습순서.txt)
+- 교재 예제 `Example.xlsx`, `Example_fn.xlsx`는 [교재 저장소](https://github.com/jasonyim2/book4)의 Ch11 폴더에서 받습니다.
 
 ## ChatGPT노코딩데이터분석
 
