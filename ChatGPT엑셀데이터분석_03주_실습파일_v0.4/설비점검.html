@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>설비 점검 안내</title>
+<style>
+body{font-family:"맑은 고딕",sans-serif;margin:0;background:#f3f5f9;color:#1f2937;font-size:18px}
+main{max-width:900px;margin:auto;padding:20px}
+h1{font-size:26px;margin:0 0 14px}
+label{display:block;margin:10px 0 4px}
+select{font-size:19px;padding:10px;width:100%;max-width:420px}
+#answer{margin:18px 0;padding:18px;border-radius:8px;background:#fff;border:1px solid #d9dee8;font-size:21px;line-height:1.6}
+#answer.stop{background:#fde8e5;border-color:#d9534f}
+.box{overflow-x:auto}
+table{border-collapse:collapse;width:100%;background:#fff;font-size:15px}
+th,td{border:1px solid #d9dee8;padding:7px 9px;text-align:left;white-space:nowrap}
+th{background:#dce6f5}
+tr.on{background:#fff3c4;font-weight:bold}
+</style>
+</head>
+<body>
+<main>
+<h1>설비 점검 안내</h1>
+<label for="symptom">증상</label>
+<select id="symptom"></select>
+<label for="check" id="question"></label>
+<select id="check"></select>
+<div id="answer"></div>
+<div class="box"><table><thead><tr><th>증상</th><th>확인할 것</th><th>확인 결과</th><th>판단</th><th>조치</th><th>가동</th></tr></thead><tbody id="rules"></tbody></table></div>
+</main>
+<script>
+// 규칙표: 증상, 확인할 것, 확인 결과, 판단, 조치, 가동. 규칙을 바꾸려면 이 줄만 고칩니다.
+const RULES = [
+  ["진동 높음", "베어링이 뜨거운가", "뜨거움", "베어링 마모", "베어링 교체 신청", "정지"],
+  ["진동 높음", "베어링이 뜨거운가", "안 뜨거움", "커플링 틀어짐", "커플링 다시 맞춤", "저속"],
+  ["유량 부족", "흡입 스트레이너가 막혔나", "막힘", "이물질 막힘", "스트레이너 청소", "가동"],
+  ["유량 부족", "흡입 스트레이너가 막혔나", "안 막힘", "임펠러 이상", "임펠러 점검", "정지"],
+  ["벨트 쏠림", "롤러가 모두 도는가", "안 도는 것 있음", "롤러 굳음", "롤러 교체", "정지"],
+  ["벨트 쏠림", "롤러가 모두 도는가", "모두 돎", "풀리 틀어짐", "꼬리 풀리 나사 조정", "저속"],
+  ["누출", "축 쪽에서 새는가", "축에서 샘", "메커니컬 씰 고장", "씰 교체", "정지"]
+];
+const $ = id => document.getElementById(id);
+const fill = (id, list) => $(id).replaceChildren(...list.map(t => new Option(t, t)));
+
+function pickSymptom() {
+  const same = RULES.filter(r => r[0] === $("symptom").value);
+  $("question").textContent = same[0][1];
+  fill("check", [...same.map(r => r[2]), "잘 모르겠음"]);
+  judge();
+}
+function judge() {
+  const i = RULES.findIndex(r => r[0] === $("symptom").value && r[2] === $("check").value);
+  const box = $("answer");
+  if (i < 0) {                                   // 규칙에 없으면 추측하지 않음
+    box.textContent = "규칙에 없습니다. 기계를 만지지 말고 반장에게 연락하세요.";
+    box.className = "stop";
+  } else {
+    const [, , , cause, action, run] = RULES[i];
+    box.textContent = "판단: " + cause + " / 조치: " + action + " / 가동: " + run;
+    box.className = run === "정지" ? "stop" : "";
+  }
+  $("rules").replaceChildren(...RULES.map((r, k) => {
+    const tr = document.createElement("tr");
+    if (k === i) tr.className = "on";
+    r.forEach(t => { const td = document.createElement("td"); td.textContent = t; tr.append(td); });
+    return tr;
+  }));
+}
+fill("symptom", [...new Set(RULES.map(r => r[0]))]);
+$("symptom").onchange = pickSymptom;
+$("check").onchange = judge;
+pickSymptom();
+</script>
+</body>
+</html>

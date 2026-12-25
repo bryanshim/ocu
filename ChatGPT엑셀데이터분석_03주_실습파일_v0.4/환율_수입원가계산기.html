@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="ko">
+<meta charset="utf-8">
+<title>수입 원가 계산기</title>
+<body style="font-family:맑은 고딕,sans-serif;max-width:520px;margin:40px auto;font-size:19px">
+<h1 style="font-size:28px">수입 원가 계산기</h1>
+<p>단가(달러) <input id="usd" type="number" value="100"></p>
+<p>수량 <input id="qty" type="number" value="50"></p>
+<p>운임·관세(%) <input id="fee" type="number" value="10"></p>
+<p id="rate">환율을 가져오는 중</p>
+<h2 id="out"></h2>
+<script>
+const API = "https://api.frankfurter.dev/v2/rate/USD/KRW";
+const el = id => document.getElementById(id);
+let rate = 0;
+function calc() {
+  const won = el("usd").value * el("qty").value * rate * (1 + el("fee").value / 100);
+  el("out").textContent = "예상 원가 " + Math.round(won).toLocaleString() + "원";
+}
+fetch(API).then(r => r.json()).then(d => {
+  rate = d.rate;
+  el("rate").textContent = d.date + " 기준 1달러 = " + rate.toLocaleString() + "원";
+  calc();
+}).catch(() => el("rate").textContent = "환율을 가져오지 못했습니다. 인터넷 연결을 확인하세요.");
+["usd", "qty", "fee"].forEach(id => el(id).oninput = calc);
+</script>
+</body>
+</html>

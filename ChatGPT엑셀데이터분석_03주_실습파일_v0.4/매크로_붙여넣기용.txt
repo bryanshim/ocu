@@ -1,0 +1,75 @@
+' ===== 매크로 ① 월별 매출 파일 한 번에 합치기 =====
+Sub MergeSales()
+    Dim folder As String, f As String, sep As String
+    Dim ws As Worksheet, wb As Workbook
+    Dim lastRow As Long, toRow As Long, n As Long
+    sep = Application.PathSeparator
+    folder = ThisWorkbook.Path & sep & "월별매출" & sep   ' 합칠 파일이 있는 폴더
+    Set ws = ThisWorkbook.Worksheets("합본")
+    ws.Range("A2:G100000").ClearContents                  ' 지난번 결과 지우기
+    toRow = 2
+    f = Dir(folder & "*.xlsx")
+    Do While f <> ""
+        Set wb = Workbooks.Open(folder & f)
+        With wb.Worksheets(1)
+            lastRow = .Cells(.Rows.Count, 1).End(xlUp).Row
+            ws.Cells(toRow, 1).Resize(lastRow - 1, 7).Value = .Range("A2:G" & lastRow).Value
+        End With
+        wb.Close False
+        toRow = toRow + lastRow - 1
+        n = n + 1
+        f = Dir
+    Loop
+    MsgBox n & "개 파일, " & toRow - 2 & "줄을 합쳤습니다."
+End Sub
+
+' ===== 매크로 ② 지점별로 파일 나눠 저장하기 =====
+Sub SplitByBranch()
+    Dim ws As Worksheet, out As Worksheet, wb As Workbook, b As Variant
+    Dim r As Long, toRow As Long, lastRow As Long
+    Set ws = ThisWorkbook.Worksheets("합본")
+    lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+    Application.DisplayAlerts = False                     ' 같은 이름이면 덮어쓰기
+    For Each b In Array("서울", "경기", "대전", "부산", "온라인")
+        Set wb = Workbooks.Add
+        Set out = wb.Worksheets(1)
+        out.Range("A1:G1").Value = ws.Range("A1:G1").Value
+        toRow = 2
+        For r = 2 To lastRow
+            If ws.Cells(r, 2).Value = b Then
+                out.Range("A" & toRow & ":G" & toRow).Value = ws.Range("A" & r & ":G" & r).Value
+                toRow = toRow + 1
+            End If
+        Next r
+        out.Columns("A").NumberFormat = "yyyy-mm-dd"
+        out.Columns("A:G").AutoFit
+        wb.SaveAs ThisWorkbook.Path & Application.PathSeparator & "매출_" & b & ".xlsx", 51
+        wb.Close False
+    Next b
+    Application.DisplayAlerts = True
+    MsgBox "지점별 파일 5개를 저장했습니다."
+End Sub
+
+
+' ───── 매크로 ③ 합본을 지점별 시트로 나누기 ─────
+Sub SplitToSheets()
+    Dim ws As Worksheet, t As Worksheet, name As String
+    Dim r As Long, lastRow As Long, toRow As Long
+    Set ws = ThisWorkbook.Worksheets("합본")
+    lastRow = ws.Cells(ws.Rows.Count, 1).End(xlUp).Row
+    For r = 2 To lastRow
+        name = ws.Cells(r, 2).Value                       ' B열: 나눌 기준
+        Set t = Nothing
+        On Error Resume Next
+        Set t = ThisWorkbook.Worksheets(name)             ' 시트가 있으면 사용
+        On Error GoTo 0
+        If t Is Nothing Then                              ' 없으면 새로 만들기
+            Set t = ThisWorkbook.Worksheets.Add
+            t.Name = name
+            t.Range("A1:G1").Value = ws.Range("A1:G1").Value
+            t.Columns("A").NumberFormat = "yyyy-mm-dd"
+        End If
+        toRow = t.Cells(t.Rows.Count, 1).End(xlUp).Row + 1
+        t.Range("A" & toRow & ":G" & toRow).Value = ws.Range("A" & r & ":G" & r).Value
+    Next r
+End Sub
